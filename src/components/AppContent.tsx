@@ -4,23 +4,11 @@ import { useAuth } from '../hooks/useAuthHook'
 import Header from './Header'
 import Footer from './Footer'
 import Tabs from './Tabs'
-import MenuSection from './MenuSection'
 import CarteByCategory from './CarteByCategory'
+import ArdoisesSection from './ArdoisesSection'
 import LoadingSpinner from './LoadingSpinner'
 import ErrorMessage from './ErrorMessage'
-
-interface CarteItem {
-  id: number
-  nom: string
-  prix: number
-  categorie: string
-}
-
-interface ArdoisesItem {
-  id: number
-  nom: string
-  montant: number
-}
+import type { CarteItem, ArdoisesItem } from '../types'
 
 const AppContent: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'carte' | 'ardoises'>('carte')
@@ -90,10 +78,9 @@ const AppContent: React.FC = () => {
               )}
 
               {activeTab === 'ardoises' && (
-                <MenuSection
-                  title="Ardoises"
-                  items={ardoisesItems}
-                  emptyMessage="Aucune ardoise"
+                <ArdoisesSection
+                  ardoisesItems={ardoisesItems}
+                  onDataChange={fetchData}
                 />
               )}
 

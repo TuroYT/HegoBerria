@@ -1,17 +1,6 @@
 import React from 'react'
 import MenuItem from './MenuItem'
-
-interface CarteItem {
-  id: number
-  nom: string
-  prix: number
-}
-
-interface ArdoisesItem {
-  id: number
-  nom: string
-  montant: number
-}
+import type { CarteItem, ArdoisesItem } from '../types'
 
 interface MenuSectionProps {
   title: string
@@ -26,7 +15,7 @@ const MenuSection: React.FC<MenuSectionProps> = ({ title, items, emptyMessage })
 
   return (
     <div className="animate-fade-in">
-      <h2 className="text-3xl md:text-4xl font-bold text-gray-800 mb-8 text-center bg-gradient-to-r from-primary-600 to-primary-500 bg-clip-text text-transparent">
+      <h2 className="text-3xl md:text-4xl font-bold mb-8 text-center bg-gradient-to-r from-primary-600 to-primary-500 bg-clip-text text-transparent">
         {title}
       </h2>
       {items.length === 0 ? (

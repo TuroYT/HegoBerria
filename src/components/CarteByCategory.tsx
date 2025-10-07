@@ -1,12 +1,6 @@
 import React from 'react'
 import MenuItem from './MenuItem'
-
-interface CarteItem {
-  id: number
-  nom: string
-  prix: number
-  categorie: string
-}
+import type { CarteItem } from '../types'
 
 interface CarteByCategoryProps {
   carteItems: CarteItem[]

@@ -1,4 +1,7 @@
 // Exports pour tous les composants
+export { default as ArdoiseForm } from './ArdoiseForm'
+export { default as ArdoiseItem } from './ArdoiseItem'
+export { default as ArdoisesSection } from './ArdoisesSection'
 export { default as CarteByCategory } from './CarteByCategory'
 export { default as ErrorMessage } from './ErrorMessage'
 export { default as Footer } from './Footer'

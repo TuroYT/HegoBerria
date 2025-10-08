@@ -61,20 +61,29 @@ export const useCarte = (): UseCarteReturn => {
                 if (prev.find(item => item.id === newItem.id)) {
                   return prev
                 }
-                // Ajouter et trier par nom
-                return [...prev, newItem].sort((a, b) => a.nom.localeCompare(b.nom))
+                // Ajouter et trier par nom une seule fois
+                const newItems = [...prev, newItem]
+                newItems.sort((a, b) => a.nom.localeCompare(b.nom))
+                return newItems
               })
               break
               
             case 'UPDATE':
               // Mettre à jour l'élément existant
-              setCarteItems(prev => 
-                prev.map(item => 
+              setCarteItems(prev => {
+                const updatedItems = prev.map(item => 
                   item.id === payload.old.id 
                     ? { ...item, ...(payload.new as CarteItem) }
                     : item
-                ).sort((a, b) => a.nom.localeCompare(b.nom))
-              )
+                )
+                // Trier seulement si nécessaire (si le nom a changé)
+                const oldItem = prev.find(item => item.id === payload.old.id)
+                const newItem = payload.new as CarteItem
+                if (oldItem && oldItem.nom !== newItem.nom) {
+                  updatedItems.sort((a, b) => a.nom.localeCompare(b.nom))
+                }
+                return updatedItems
+              })
               break
               
             case 'DELETE':

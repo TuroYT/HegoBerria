@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { memo, useMemo } from 'react'
 
 interface MenuItemProps {
   nom: string
@@ -7,12 +7,18 @@ interface MenuItemProps {
 }
 
 const MenuItem: React.FC<MenuItemProps> = ({ nom, price, index }) => {
-  const formatPrice = (price: number) => {
+  // Mémoriser le prix formaté pour éviter les re-calculs
+  const formattedPrice = useMemo(() => {
     return new Intl.NumberFormat('fr-FR', {
       style: 'currency',
       currency: 'EUR'
     }).format(price)
-  }
+  }, [price])
+
+  // Mémoriser le style d'animation avec un délai réduit pour améliorer les performances
+  const animationStyle = useMemo(() => ({
+    animationDelay: `${Math.min(index * 0.03, 0.5)}s` // Maximum 0.5s de délai
+  }), [index])
 
   return (
     <div 
@@ -21,14 +27,14 @@ const MenuItem: React.FC<MenuItemProps> = ({ nom, price, index }) => {
         hover:shadow-xl hover:border-primary-300 hover:-translate-y-1
         transition-all duration-300 ease-in-out animate-slide-up
       "
-      style={{ animationDelay: `${index * 0.05}s` }}
+      style={animationStyle}
     >
       <div className="flex items-center justify-between gap-4">
         <h3 className="text-lg font-semibold text-gray-800 group-hover:text-primary-600 transition-colors">
           {nom}
         </h3>
         <div className="flex-shrink-0 bg-gradient-to-r from-primary-500 to-primary-600 text-white px-4 py-2 rounded-lg font-bold text-lg shadow-sm">
-          {formatPrice(price)}
+          {formattedPrice}
         </div>
       </div>
       <div className="absolute inset-0 bg-gradient-to-r from-primary-400/0 to-primary-500/0 group-hover:from-primary-400/5 group-hover:to-primary-500/5 rounded-xl transition-all duration-300"></div>
@@ -36,4 +42,5 @@ const MenuItem: React.FC<MenuItemProps> = ({ nom, price, index }) => {
   )
 }
 
-export default MenuItem
+// Mémoriser le composant pour éviter les re-renders inutiles
+export default memo(MenuItem)

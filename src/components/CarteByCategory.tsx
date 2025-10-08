@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useMemo } from 'react'
 import MenuItem from './MenuItem'
 import type { CarteItem } from '../types'
 
@@ -7,18 +7,26 @@ interface CarteByCategoryProps {
 }
 
 const CarteByCategory: React.FC<CarteByCategoryProps> = ({ carteItems }) => {
-  // Grouper les éléments par catégorie
-  const groupedByCategory = carteItems.reduce((acc, item) => {
-    const category = item.categorie || 'Autres'
-    if (!acc[category]) {
-      acc[category] = []
-    }
-    acc[category].push(item)
-    return acc
-  }, {} as { [category: string]: CarteItem[] })
+  // Mémoriser le groupement et le tri pour éviter les re-calculs
+  const { groupedByCategory, sortedCategories } = useMemo(() => {
+    // Grouper les éléments par catégorie
+    const grouped = carteItems.reduce((acc, item) => {
+      const category = item.categorie || 'Autres'
+      if (!acc[category]) {
+        acc[category] = []
+      }
+      acc[category].push(item)
+      return acc
+    }, {} as { [category: string]: CarteItem[] })
 
-  // Trier les catégories par ordre alphabétique
-  const sortedCategories = Object.keys(groupedByCategory).sort()
+    // Trier les catégories par ordre alphabétique
+    const sorted = Object.keys(grouped).sort()
+
+    return {
+      groupedByCategory: grouped,
+      sortedCategories: sorted
+    }
+  }, [carteItems])
 
   if (carteItems.length === 0) {
     return (

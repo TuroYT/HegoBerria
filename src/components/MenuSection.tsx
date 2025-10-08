@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { memo, useCallback } from 'react'
 import MenuItem from './MenuItem'
 import type { CarteItem, ArdoisesItem } from '../types'
 
@@ -9,9 +9,10 @@ interface MenuSectionProps {
 }
 
 const MenuSection: React.FC<MenuSectionProps> = ({ title, items, emptyMessage }) => {
-  const getPrice = (item: CarteItem | ArdoisesItem): number => {
+  // Mémoriser la fonction getPrice pour éviter les re-créations
+  const getPrice = useCallback((item: CarteItem | ArdoisesItem): number => {
     return 'prix' in item ? item.prix : item.montant
-  }
+  }, [])
 
   return (
     <div className="animate-fade-in">
@@ -41,4 +42,4 @@ const MenuSection: React.FC<MenuSectionProps> = ({ title, items, emptyMessage })
   )
 }
 
-export default MenuSection
+export default memo(MenuSection)

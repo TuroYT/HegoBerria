@@ -49,14 +49,14 @@ const AppContent: React.FC = () => {
     const tabsConfig = [
       {
         tab: 'carte' as const,
-        delayBeforeScroll: 3000,      // 2s avant de commencer à scroller
-        scrollDuration: 20000,         // 30s de scroll
-        delayBeforeNextTab: 5000       // 3s d'attente avant la prochaine tab
+        delayBeforeScroll: 3000,      // 3s avant de commencer à scroller
+        scrollDuration: 30000,         // 30s de scroll
+        delayBeforeNextTab: 5000       // 5s d'attente avant la prochaine tab
       },
       {
         tab: 'ardoises' as const,
         delayBeforeScroll: 2000,
-        scrollDuration: 4000,
+        scrollDuration: 10000,
         delayBeforeNextTab: 2000
       }
     ]

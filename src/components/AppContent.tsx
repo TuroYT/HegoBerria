@@ -10,9 +10,11 @@ import ArdoisesSection from './ArdoisesSection'
 import LoadingSpinner from './LoadingSpinner'
 import ErrorMessage from './ErrorMessage'
 import RealtimeStatus from './RealtimeStatus'
+import { useKiosk } from '../contexts/KioskContext'
 
 const AppContent: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'carte' | 'ardoises'>('carte')
+  const { isKioskMode } = useKiosk()
   
   const { user } = useAuth()
   
@@ -43,7 +45,9 @@ const AppContent: React.FC = () => {
       <Header />
 
       {/* Main Content */}
-      <main className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8">
+      <main className={`flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 ${
+        isKioskMode ? 'mt-24 lg:mt-28' : ''
+      }`}>
         <Tabs 
           activeTab={activeTab} 
           onTabChange={setActiveTab} 

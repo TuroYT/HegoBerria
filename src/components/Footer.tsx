@@ -1,14 +1,20 @@
 import React from 'react'
+import { useKiosk } from '../contexts/KioskContext'
 
 
 const Footer: React.FC = () => {
+  const { isKioskMode } = useKiosk()
   return (
-    <footer className="relative bg-gradient-to-r from-primary-600 to-primary-500 text-white mt-auto overflow-hidden">
+    <footer className={`relative bg-gradient-to-r from-primary-600 to-primary-500 text-white mt-auto overflow-hidden ${
+      isKioskMode ? 'kiosk-no-motion kiosk-hover-silent' : ''
+    }`}>
       {/* Decorative elements */}
-      <div className="absolute inset-0 opacity-10">
-        <div className="absolute top-0 left-1/4 w-32 h-32 bg-white rounded-full blur-2xl"></div>
-        <div className="absolute bottom-0 right-1/3 w-24 h-24 bg-white rounded-full blur-xl"></div>
-      </div>
+      {!isKioskMode && (
+        <div className="absolute inset-0 opacity-10">
+          <div className="absolute top-0 left-1/4 w-32 h-32 bg-white rounded-full blur-2xl"></div>
+          <div className="absolute bottom-0 right-1/3 w-24 h-24 bg-white rounded-full blur-xl"></div>
+        </div>
+      )}
 
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="flex flex-col md:flex-row items-center justify-between gap-4">
@@ -23,7 +29,8 @@ const Footer: React.FC = () => {
           </div>
 
           {/* Social links or info */}
-          <div className="flex items-center gap-6">
+          {!isKioskMode && (
+            <div className="flex items-center gap-6">
             {/* Instagram */}
             <a 
               href="https://www.instagram.com/hegoberria/" 
@@ -58,7 +65,8 @@ const Footer: React.FC = () => {
               <span className="text-sm font-medium">Discord</span>
             </a>
 
-          </div>
+            </div>
+          )}
         </div>
       </div>
     </footer>

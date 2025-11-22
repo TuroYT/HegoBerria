@@ -9,35 +9,75 @@ interface UseCarteReturn {
   refetch: () => Promise<void>
 }
 
+const CACHE_KEY = 'hegoberria-carte-cache-v1'
+
+const readCache = (): CarteItem[] | null => {
+  if (typeof window === 'undefined') return null
+  try {
+    const raw = window.localStorage.getItem(CACHE_KEY)
+    return raw ? JSON.parse(raw) as CarteItem[] : null
+  } catch {
+    return null
+  }
+}
+
+const persistCache = (items: CarteItem[]) => {
+  if (typeof window === 'undefined') return
+  try {
+    window.localStorage.setItem(CACHE_KEY, JSON.stringify(items))
+  } catch {
+    // Ignorer les erreurs de quota pour rester silencieux en kiosk
+  }
+}
+
 export const useCarte = (): UseCarteReturn => {
   const [carteItems, setCarteItems] = useState<CarteItem[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
-  const fetchCarte = useCallback(async () => {
+  const updateItems = useCallback((updater: (items: CarteItem[]) => CarteItem[]) => {
+    setCarteItems(prev => {
+      const next = updater(prev)
+      persistCache(next)
+      return next
+    })
+  }, [])
+
+  const fetchCarte = useCallback(async ({ silent } = { silent: false }) => {
     try {
-      setLoading(true)
+      if (!silent) {
+        setLoading(true)
+      }
       setError(null)
       
       const { data, error: fetchError } = await supabase
         .from('Carte')
-        .select('*')
+        .select('id, nom, prix, categorie')
         .order('nom')
       
       if (fetchError) throw fetchError
       
-      setCarteItems(data || [])
-    } catch (err) {
-      console.error('Erreur lors du chargement de la carte:', err)
+      const nextItems = data || []
+      setCarteItems(nextItems)
+      persistCache(nextItems)
+    } catch {
       setError('Impossible de charger la carte. Vérifiez votre connexion internet.')
     } finally {
-      setLoading(false)
+      if (!silent) {
+        setLoading(false)
+      }
     }
   }, [])
 
   useEffect(() => {
+    const cached = readCache()
+    if (cached && cached.length > 0) {
+      setCarteItems(cached)
+      setLoading(false)
+    }
+
     // Charger les données initiales
-    fetchCarte()
+    fetchCarte({ silent: !!cached })
 
     // S'abonner aux changements en temps réel
     const channel = supabase
@@ -50,27 +90,23 @@ export const useCarte = (): UseCarteReturn => {
           table: 'Carte'
         },
         (payload) => {
-          console.log('Changement détecté dans Carte:', payload)
-          
           switch (payload.eventType) {
             case 'INSERT':
               // Ajouter le nouvel élément
-              setCarteItems(prev => {
+              updateItems(prev => {
                 const newItem = payload.new as CarteItem
-                // Vérifier si l'élément n'existe pas déjà
                 if (prev.find(item => item.id === newItem.id)) {
                   return prev
                 }
-                // Ajouter et trier par nom une seule fois
-                const newItems = [...prev, newItem]
-                newItems.sort((a, b) => a.nom.localeCompare(b.nom))
-                return newItems
+                const nextItems = [...prev, newItem]
+                nextItems.sort((a, b) => a.nom.localeCompare(b.nom))
+                return nextItems
               })
               break
               
             case 'UPDATE':
               // Mettre à jour l'élément existant
-              setCarteItems(prev => {
+              updateItems(prev => {
                 const updatedItems = prev.map(item => 
                   item.id === payload.old.id 
                     ? { ...item, ...(payload.new as CarteItem) }
@@ -88,7 +124,7 @@ export const useCarte = (): UseCarteReturn => {
               
             case 'DELETE':
               // Supprimer l'élément
-              setCarteItems(prev => 
+              updateItems(prev => 
                 prev.filter(item => item.id !== payload.old.id)
               )
               break
@@ -101,12 +137,14 @@ export const useCarte = (): UseCarteReturn => {
     return () => {
       supabase.removeChannel(channel)
     }
-  }, [fetchCarte])
+  }, [fetchCarte, updateItems])
+
+  const refetch = useCallback(() => fetchCarte(), [fetchCarte])
 
   return {
     carteItems,
     loading,
     error,
-    refetch: fetchCarte
+    refetch
   }
 }

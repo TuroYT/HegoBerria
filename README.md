@@ -1,73 +1,51 @@
-# React + TypeScript + Vite
+# HegoBerria kiosk app
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Menu/ardoise dashboard built with React, TypeScript and Vite, designed to run smoothly both on desktop and in kiosk mode (e.g. Raspberry Pi displays).
 
-Currently, two official plugins are available:
+## Stack
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- React 19 + TypeScript
+- Vite 7 for dev/build
+- Tailwind CSS 4 for styling
+- Supabase (auth + realtime data)
 
-## React Compiler
+## Scripts
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm run dev      # start Vite in dev mode
+npm run build    # type-check + optimized production build
+npm run preview  # serve the production build locally
+npm run lint     # eslint over the whole repo
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+## Kiosk mode
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+Append `?kiosk=true` to the URL to enable the lightweight kiosk experience. In this mode the app:
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+- Locks the header to the top and shows a large digital clock
+- Runs automatic scrolling + tab rotation without reloading the page
+- Switches to simplified visuals (no heavy gradients/shadows)
+- Disables editing controls so the kiosk stays read-only
+- Skips realtime diagnostic overlays
+
+### Tips for Raspberry Pi deployments
+
+- Use Chromium/Chrome in fullscreen (`--kiosk`) and pin the tab with `?kiosk=true`
+- Keep a wired connection when possible; Supabase realtime updates are already throttled client-side
+- Clear the browser cache with `localStorage.clear()` if you need to reset locally cached menu data
+
+## Performance features
+
+- **Local caching**: both Carte and Ardoises lists hydrate instantly from `localStorage` while a silent refresh updates them in the background.
+- **Lazy loaded sections**: the Carte and Ardoises tabs are split into separate chunks and only loaded when needed.
+- **Reduced motion**: the `kiosk-mode` class strips expensive animations, shadows and overlays when the kiosk flag is present.
+- **Efficient realtime**: Supabase listeners now update cached data incrementally instead of forcing full refetches or page reloads.
+- **Lean timers**: kiosk auto-scroll uses `requestAnimationFrame` and stops all timers as soon as the mode changes or the component unmounts.
+
+## Development notes
+
+- Environment variables follow the standard Vite `import.meta.env` pattern; copy `.env.example` to `.env.local` and fill in your Supabase keys.
+- Permissions checks are skipped entirely in kiosk mode to avoid extra network round-trips.
+- When adjusting kiosk timings, tweak the `tabsConfig` array inside `AppContent.tsx`.
+
+Feel free to adapt these defaults to your deployment constraints. PRs welcome! 

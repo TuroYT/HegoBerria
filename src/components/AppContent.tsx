@@ -1,25 +1,44 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, lazy, Suspense, useMemo, useCallback } from 'react'
 import { useAuth } from '../hooks/useAuthHook'
 import { useCarte } from '../hooks/useCarte'
 import { useArdoises } from '../hooks/useArdoises'
 import Header from './Header'
 import Footer from './Footer'
 import Tabs from './Tabs'
-import CarteByCategory from './CarteByCategory'
-import ArdoisesSection from './ArdoisesSection'
 import LoadingSpinner from './LoadingSpinner'
 import ErrorMessage from './ErrorMessage'
 import RealtimeStatus from './RealtimeStatus'
 import { useKiosk } from '../contexts/KioskContext'
 
+const CarteByCategory = lazy(() => import('./CarteByCategory'))
+const ArdoisesSection = lazy(() => import('./ArdoisesSection'))
+
+type TabName = 'carte' | 'ardoises'
+
+interface SectionSkeletonProps {
+  label: string
+}
+
+const SectionSkeleton = ({ label }: SectionSkeletonProps) => (
+  <div className="kiosk-no-motion rounded-2xl border border-orange-100 bg-white/60 p-6 shadow-sm">
+    <div className="h-6 w-32 rounded-full bg-orange-100 mb-4" aria-hidden></div>
+    <div className="space-y-3">
+      {[...Array(3)].map((_, idx) => (
+        <div key={`${label}-skeleton-${idx}`} className="h-4 w-full rounded-full bg-orange-50"></div>
+      ))}
+    </div>
+  </div>
+)
+
 const AppContent: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<'carte' | 'ardoises'>('carte')
+  const [activeTab, setActiveTab] = useState<TabName>('carte')
   const { isKioskMode } = useKiosk()
-  const scrollIntervalRef = useRef<NodeJS.Timeout | null>(null)
-  
+  const scrollStarterRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const tabTransitionRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const scrollAnimationRef = useRef<number | null>(null)
+
   const { user } = useAuth()
-  
-  // Utilisation des hooks avec realtime
+
   const { 
     carteItems, 
     loading: carteLoading, 
@@ -33,98 +52,111 @@ const AppContent: React.FC = () => {
     error: ardoisesError, 
     refetch: refetchArdoises 
   } = useArdoises()
-  
-  // Logique de loading et d'erreur combinée
+
   const loading = carteLoading || ardoisesLoading
   const error = carteError || ardoisesError
-  const refetch = async () => {
+
+  const tabsConfig = useMemo(() => ([
+    {
+      tab: 'carte' as TabName,
+      delayBeforeScroll: 2500,
+      scrollDuration: 24000,
+      delayBeforeNextTab: 3500
+    },
+    {
+      tab: 'ardoises' as TabName,
+      delayBeforeScroll: 2000,
+      scrollDuration: 12000,
+      delayBeforeNextTab: 2500
+    }
+  ]), [])
+
+  const clearAutomationTimers = useCallback(() => {
+    if (scrollStarterRef.current) {
+      clearTimeout(scrollStarterRef.current)
+      scrollStarterRef.current = null
+    }
+    if (tabTransitionRef.current) {
+      clearTimeout(tabTransitionRef.current)
+      tabTransitionRef.current = null
+    }
+    if (scrollAnimationRef.current) {
+      cancelAnimationFrame(scrollAnimationRef.current)
+      scrollAnimationRef.current = null
+    }
+  }, [])
+
+  const refetch = useCallback(async () => {
     await Promise.all([refetchCarte(), refetchArdoises()])
-  }
+  }, [refetchArdoises, refetchCarte])
 
-  // Mode Kiosk: Auto-scroll et changement automatique de tabs
   useEffect(() => {
-    if (!isKioskMode || loading) return
-
-    // Configuration des tabs avec temps personnalisables (en ms)
-    const tabsConfig = [
-      {
-        tab: 'carte' as const,
-        delayBeforeScroll: 3000,      // 3s avant de commencer à scroller
-        scrollDuration: 30000,         // 30s de scroll
-        delayBeforeNextTab: 5000       // 5s d'attente avant la prochaine tab
-      },
-      {
-        tab: 'ardoises' as const,
-        delayBeforeScroll: 2000,
-        scrollDuration: 10000,
-        delayBeforeNextTab: 2000
-      }
-    ]
-
-    let currentTabIndex = tabsConfig.findIndex(config => config.tab === activeTab)
-    if (currentTabIndex === -1) currentTabIndex = 0
-
-    const currentConfig = tabsConfig[currentTabIndex]
-    let scrollProgress = 0
-    const scrollStep = 50 // Interval de scroll en ms
-
-    // Fonction pour scroller automatiquement
-    const autoScroll = () => {
-      scrollProgress += scrollStep
-      const progress = scrollProgress / currentConfig.scrollDuration
-      
-      // Calcul de la position de scroll (du haut vers le bas)
-      const maxScroll = document.documentElement.scrollHeight - window.innerHeight
-      const targetScroll = maxScroll * progress
-      
-      window.scrollTo({
-        top: targetScroll,
-        behavior: 'smooth'
-      })
-
-      // Si on a atteint la durée de scroll
-      if (scrollProgress >= currentConfig.scrollDuration) {
-        clearInterval(scrollIntervalRef.current!)
-        scrollProgress = 0
-        
-        // Attendre le délai en bas de la page avant de remonter et changer de tab
-        setTimeout(() => {
-          // Remonter en haut
-          window.scrollTo({ top: 0, behavior: 'smooth' })
-          
-          // Attendre que le scroll vers le haut soit terminé avant de changer de tab
-          setTimeout(() => {
-            currentTabIndex++
-            
-            if (currentTabIndex >= tabsConfig.length) {
-              // Toutes les tabs ont été vues, recharger la page
-              window.location.reload()
-            } else {
-              // Passer à la tab suivante
-              setActiveTab(tabsConfig[currentTabIndex].tab)
-            }
-          }, 500) // 500ms pour laisser le scroll vers le haut se terminer
-        }, currentConfig.delayBeforeNextTab)
+    if (!isKioskMode || loading) {
+      clearAutomationTimers()
+      return () => {
+        clearAutomationTimers()
       }
     }
 
-    // Démarrer le scroll automatique après le délai initial
-    const initialTimeout = setTimeout(() => {
-      scrollProgress = 0
-      scrollIntervalRef.current = setInterval(autoScroll, scrollStep)
-    }, currentConfig.delayBeforeScroll)
+    const currentConfig = tabsConfig.find(config => config.tab === activeTab) ?? tabsConfig[0]
 
-    // Nettoyage
+    const scheduleNextTab = () => {
+      tabTransitionRef.current = setTimeout(() => {
+        window.scrollTo({ top: 0 })
+        const currentIndex = tabsConfig.findIndex(config => config.tab === currentConfig.tab)
+        const nextIndex = (currentIndex + 1) % tabsConfig.length
+        const nextTab = tabsConfig[nextIndex]?.tab ?? tabsConfig[0].tab
+
+        if (nextIndex === 0) {
+          void refetch()
+        }
+
+        setActiveTab(nextTab)
+      }, currentConfig.delayBeforeNextTab)
+    }
+
+    const startScrolling = () => {
+      const doc = document.documentElement
+      const maxScroll = Math.max(doc.scrollHeight - window.innerHeight, 0)
+
+      if (maxScroll === 0) {
+        scheduleNextTab()
+        return
+      }
+
+      const start = performance.now()
+      const initialScroll = window.scrollY
+
+      const step = (now: number) => {
+        const elapsed = now - start
+        const progress = Math.min(elapsed / currentConfig.scrollDuration, 1)
+        const target = initialScroll + (maxScroll - initialScroll) * progress
+
+        window.scrollTo({ top: target })
+
+        if (progress < 1) {
+          scrollAnimationRef.current = requestAnimationFrame(step)
+        } else {
+          scheduleNextTab()
+        }
+      }
+
+      scrollAnimationRef.current = requestAnimationFrame(step)
+    }
+
+    scrollStarterRef.current = setTimeout(startScrolling, currentConfig.delayBeforeScroll)
+
     return () => {
-      clearTimeout(initialTimeout)
-      if (scrollIntervalRef.current) {
-        clearInterval(scrollIntervalRef.current)
-      }
+      clearAutomationTimers()
     }
-  }, [isKioskMode, activeTab, loading])
+  }, [activeTab, clearAutomationTimers, isKioskMode, loading, refetch, tabsConfig])
 
   return (
-    <div className="min-h-screen flex flex-col bg-gradient-to-br from-orange-50 via-white to-orange-50">
+    <div className={`min-h-screen flex flex-col ${
+      isKioskMode
+        ? 'bg-white kiosk-hover-silent kiosk-no-motion'
+        : 'bg-gradient-to-br from-orange-50 via-white to-orange-50'
+    }`}>
       <Header />
 
       {/* Main Content */}
@@ -145,14 +177,18 @@ const AppContent: React.FC = () => {
           ) : (
             <>
               {activeTab === 'carte' && (
-                <CarteByCategory carteItems={carteItems} />
+                <Suspense fallback={<SectionSkeleton label="Carte" />}>
+                  <CarteByCategory carteItems={carteItems} />
+                </Suspense>
               )}
 
               {activeTab === 'ardoises' && (
-                <ArdoisesSection
-                  ardoisesItems={ardoisesItems}
-                  onDataChange={refetchArdoises}
-                />
+                <Suspense fallback={<SectionSkeleton label="Ardoises" />}>
+                  <ArdoisesSection
+                    ardoisesItems={ardoisesItems}
+                    onDataChange={refetchArdoises}
+                  />
+                </Suspense>
               )}
 
             </>
@@ -161,7 +197,7 @@ const AppContent: React.FC = () => {
       </main>
 
       <Footer />
-      <RealtimeStatus />
+      {!isKioskMode && <RealtimeStatus />}
     </div>
   )
 }

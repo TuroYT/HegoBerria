@@ -1,10 +1,26 @@
 import React from 'react'
+import { useKiosk } from '../contexts/KioskContext'
 
 interface LoadingSpinnerProps {
   message?: string
 }
 
 const LoadingSpinner: React.FC<LoadingSpinnerProps> = ({ message = 'Chargement...' }) => {
+  const { isKioskMode } = useKiosk()
+
+  if (isKioskMode) {
+    return (
+      <div className="flex flex-col items-center justify-center py-16 px-4 kiosk-no-motion kiosk-hover-silent">
+        <div className="w-full max-w-sm h-2 rounded-full bg-orange-100 overflow-hidden mb-6">
+          <div className="h-full w-2/3 bg-primary-500"></div>
+        </div>
+        <p className="text-lg text-gray-600 font-medium text-center">
+          {message}
+        </p>
+      </div>
+    )
+  }
+
   return (
     <div className="flex flex-col items-center justify-center py-20 px-4">
       <div className="relative w-24 h-24 mb-8">

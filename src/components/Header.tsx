@@ -8,21 +8,27 @@ const Header: React.FC = () => {
     const [currentTime, setCurrentTime] = useState(new Date());
 
     useEffect(() => {
+        if (!isKioskMode) return;
+
         const timer = setInterval(() => {
             setCurrentTime(new Date());
         }, 1000);
 
         return () => clearInterval(timer);
-    }, []);
+    }, [isKioskMode]);
     return (
         <header className={`bg-gradient-to-r from-primary-600 to-primary-500 text-white shadow-xl ${
-            isKioskMode ? 'fixed top-0 left-0 right-0 z-50' : 'relative'
+            isKioskMode 
+              ? 'fixed top-0 left-0 right-0 z-50 kiosk-no-motion kiosk-hover-silent'
+              : 'relative'
         }`}>
           
-            <div className="absolute inset-0 opacity-10">
-                <div className="absolute top-0 right-0 w-48 h-48 bg-white rounded-full blur-3xl transform translate-x-24 -translate-y-24"></div>
-                <div className="absolute bottom-0 left-0 w-32 h-32 bg-white rounded-full blur-2xl transform -translate-x-16 translate-y-16"></div>
-            </div>
+            {!isKioskMode && (
+                <div className="absolute inset-0 opacity-10">
+                    <div className="absolute top-0 right-0 w-48 h-48 bg-white rounded-full blur-3xl transform translate-x-24 -translate-y-24"></div>
+                    <div className="absolute bottom-0 left-0 w-32 h-32 bg-white rounded-full blur-2xl transform -translate-x-16 translate-y-16"></div>
+                </div>
+            )}
 
             <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8">
                 <div className="flex -col lg:flex-row items-center justify-between gap-6">
@@ -33,6 +39,8 @@ const Header: React.FC = () => {
                                 <img
                                     src={logo}
                                     alt="HegoBerria Logo"
+                                    loading="lazy"
+                                    decoding="async"
                                     className="w-12 h-12 lg:w-16 lg:h-16 rounded-full object-cover"
                                 />
                             </div>

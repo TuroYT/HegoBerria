@@ -45,3 +45,38 @@
   transform: translateZ(0); /* Force hardware acceleration */
 }
 
+html.kiosk-mode {
+  background-color: #fff;
+}
+
+html.kiosk-mode body {
+  background-color: #fff7ed;
+  font-smooth: always;
+  -webkit-font-smoothing: antialiased;
+}
+
+html.kiosk-mode .animate-slide-up,
+html.kiosk-mode .animate-fade-in {
+  animation-duration: 0.2s;
+  animation-timing-function: ease-out;
+}
+
+html.kiosk-mode .kiosk-no-motion {
+  animation: none !important;
+  transition: none !important;
+  filter: none !important;
+  box-shadow: none !important;
+}
+
+html.kiosk-mode .kiosk-hover-silent * {
+  transition: none !important;
+  animation: none !important;
+}
+
+html.kiosk-mode .kiosk-hover-silent *:hover,
+html.kiosk-mode .kiosk-hover-silent .group:hover * {
+  transform: none !important;
+  box-shadow: none !important;
+  filter: none !important;
+}
+

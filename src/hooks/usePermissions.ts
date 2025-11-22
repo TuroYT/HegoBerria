@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import supabase from '../utils/supabase'
 import { useAuth } from './useAuthHook'
+import { useKiosk } from '../contexts/KioskContext'
 
 interface PermissionsContextType {
   canEditArdoises: boolean
@@ -10,10 +11,17 @@ interface PermissionsContextType {
 
 export const usePermissions = (): PermissionsContextType => {
   const { user } = useAuth()
+  const { isKioskMode } = useKiosk()
   const [canEditArdoises, setCanEditArdoises] = useState(false)
   const [loading, setLoading] = useState(true)
 
   const checkPermissions = useCallback(async () => {
+    if (isKioskMode) {
+      setCanEditArdoises(false)
+      setLoading(false)
+      return
+    }
+
     if (!user) {
       setCanEditArdoises(false)
       setLoading(false)
@@ -42,7 +50,7 @@ export const usePermissions = (): PermissionsContextType => {
     } finally {
       setLoading(false)
     }
-  }, [user])
+  }, [isKioskMode, user])
 
   useEffect(() => {
     checkPermissions()

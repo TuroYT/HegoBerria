@@ -1,17 +1,19 @@
-import React, { useState } from 'react'
+import React, { useState, memo } from 'react'
 import ArdoiseItem from './ArdoiseItem'
 import ArdoiseForm from './ArdoiseForm'
 import { usePermissions } from '../hooks/usePermissions'
+import { useKiosk } from '../contexts/KioskContext'
 
 import type { ArdoisesItem } from '../types'
 
 interface ArdoisesSectionProps {
   ardoisesItems: ArdoisesItem[]
-  onDataChange: () => void
+  onDataChange: () => void | Promise<void>
 }
 
 const ArdoisesSection: React.FC<ArdoisesSectionProps> = ({ ardoisesItems, onDataChange }) => {
   const { canEditArdoises: canEdit, loading: permissionsLoading } = usePermissions()
+  const { isKioskMode } = useKiosk()
   const [showForm, setShowForm] = useState(false)
   const [editingArdoise, setEditingArdoise] = useState<ArdoisesItem | null>(null)
 
@@ -31,7 +33,7 @@ const ArdoisesSection: React.FC<ArdoisesSectionProps> = ({ ardoisesItems, onData
   const handleFormSuccess = () => {
     setShowForm(false)
     setEditingArdoise(null)
-    onDataChange() // Recharger les données
+    void onDataChange() // Recharger les données
   }
 
   const handleFormCancel = () => {
@@ -51,12 +53,12 @@ const ArdoisesSection: React.FC<ArdoisesSectionProps> = ({ ardoisesItems, onData
   }
 
   return (
-    <div className="animate-fade-in">
+  <div className={isKioskMode ? 'kiosk-no-motion' : 'animate-fade-in'}>
       <div className="flex items-center justify-between mb-8">
         <h2 className="text-3xl md:text-4xl font-bold bg-gradient-to-r from-primary-600 to-primary-500 bg-clip-text text-transparent">
           Ardoises
         </h2>
-        {canEdit && (
+        {canEdit && !isKioskMode && (
           <button
             onClick={handleAddNew}
             className="
@@ -82,7 +84,7 @@ const ArdoisesSection: React.FC<ArdoisesSectionProps> = ({ ardoisesItems, onData
           <p className="text-xl text-gray-500 text-center max-w-md mb-6">
             Aucune ardoise pour le moment
           </p>
-          {canEdit && (
+              {canEdit && !isKioskMode && (
             <button
               onClick={handleAddNew}
               className="
@@ -115,7 +117,7 @@ const ArdoisesSection: React.FC<ArdoisesSectionProps> = ({ ardoisesItems, onData
         </div>
       )}
 
-      {showForm && (
+      {showForm && !isKioskMode && (
         <ArdoiseForm
           ardoise={editingArdoise}
           onSuccess={handleFormSuccess}
@@ -126,4 +128,4 @@ const ArdoisesSection: React.FC<ArdoisesSectionProps> = ({ ardoisesItems, onData
   )
 }
 
-export default ArdoisesSection
+export default memo(ArdoisesSection)

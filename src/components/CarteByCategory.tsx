@@ -1,12 +1,14 @@
-import React, { useMemo } from 'react'
+import React, { useMemo, memo } from 'react'
 import MenuItem from './MenuItem'
 import type { CarteItem } from '../types'
+import { useKiosk } from '../contexts/KioskContext'
 
 interface CarteByCategoryProps {
   carteItems: CarteItem[]
 }
 
 const CarteByCategory: React.FC<CarteByCategoryProps> = ({ carteItems }) => {
+  const { isKioskMode } = useKiosk()
   // Mémoriser le groupement et le tri pour éviter les re-calculs
   const { groupedByCategory, sortedCategories } = useMemo(() => {
     // Grouper les éléments par catégorie
@@ -40,14 +42,20 @@ const CarteByCategory: React.FC<CarteByCategoryProps> = ({ carteItems }) => {
   }
 
   return (
-    <div className="space-y-12 animate-fade-in">
-      <h2 className="text-3xl md:text-4xl font-bold text-center bg-gradient-to-r from-primary-600 to-primary-500 bg-clip-text text-transparent mb-8">
+    <div className={`space-y-12 ${isKioskMode ? 'kiosk-no-motion' : 'animate-fade-in'}`}>
+      <h2 className={`text-3xl md:text-4xl font-bold text-center mb-8 ${
+        isKioskMode ? 'text-primary-600' : 'bg-gradient-to-r from-primary-600 to-primary-500 bg-clip-text text-transparent'
+      }`}>
         Notre Carte
       </h2>
       {sortedCategories.map((category, catIndex) => (
         <div 
           key={category} 
-          className="bg-white/50 backdrop-blur-sm rounded-2xl p-6 md:p-8 shadow-lg border border-orange-100"
+          className={`rounded-2xl p-6 md:p-8 ${
+            isKioskMode
+              ? 'bg-white kiosk-no-motion border-2 border-orange-200'
+              : 'bg-white/50 backdrop-blur-sm shadow-lg border border-orange-100'
+          }`}
           style={{ animationDelay: `${catIndex * 0.1}s` }}
         >
           <div className="flex items-center gap-3 mb-6">
@@ -73,4 +81,4 @@ const CarteByCategory: React.FC<CarteByCategoryProps> = ({ carteItems }) => {
   )
 }
 
-export default CarteByCategory
+export default memo(CarteByCategory)

@@ -80,6 +80,8 @@ html.kiosk-mode .kiosk-hover-silent .group:hover * {
   filter: none !important;
 }
 
-html::-webkit-scrollbar {
-  display: none;
+@layer base {
+  html::-webkit-scrollbar {
+    display: none;
+  }
 }

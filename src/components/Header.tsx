@@ -47,9 +47,6 @@ const Header: React.FC = () => {
                         </div>
                         <div>
                             <h1 className="text-2xl lg:text-4xl font-bold tracking-tight">HegoBerria</h1>
-                            <p className="text-sm lg:text-base text-orange-100 mt-1 font-medium">
-                                Association Étudiante IUT Informatique - UPPA
-                            </p>
                         </div>
                     </div>
 

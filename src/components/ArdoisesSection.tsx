@@ -55,9 +55,6 @@ const ArdoisesSection: React.FC<ArdoisesSectionProps> = ({ ardoisesItems, onData
   return (
   <div className={isKioskMode ? 'kiosk-no-motion' : 'animate-fade-in'}>
       <div className="flex items-center justify-between mb-8">
-        <h2 className="text-3xl md:text-4xl font-bold bg-gradient-to-r from-primary-600 to-primary-500 bg-clip-text text-transparent">
-          Ardoises
-        </h2>
         {canEdit && !isKioskMode && (
           <button
             onClick={handleAddNew}

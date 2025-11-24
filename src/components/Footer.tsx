@@ -16,7 +16,7 @@ const Footer: React.FC = () => {
         </div>
       )}
 
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
         <div className="flex flex-col md:flex-row items-center justify-between gap-4">
           {/* Copyright */}
           <div className="text-center md:text-left">
@@ -29,7 +29,7 @@ const Footer: React.FC = () => {
           </div>
 
           {/* Social links or info */}
-          {!isKioskMode && (
+
             <div className="flex items-center gap-6">
             {/* Instagram */}
             <a 
@@ -49,6 +49,7 @@ const Footer: React.FC = () => {
             </a>
 
             {/* Discord */}
+            { !isKioskMode && (
             <a 
               href="https://discord.gg/uH47mJys5q" 
               target="_blank" 
@@ -64,9 +65,9 @@ const Footer: React.FC = () => {
               </svg>
               <span className="text-sm font-medium">Discord</span>
             </a>
-
+            ) }
             </div>
-          )}
+    
         </div>
       </div>
     </footer>

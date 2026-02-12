@@ -7,13 +7,16 @@ export async function GET() {
   try {
     const session = await getServerSession(authOptions)
 
-    if (!session?.user?.isAdmin) {
-      return NextResponse.json({ error: 'Accès admin requis' }, { status: 403 })
+    if (!session?.user?.canEditArdoises && !session?.user?.isAdmin) {
+      return NextResponse.json({ error: 'Accès non autorisé' }, { status: 403 })
     }
 
     const users = await prisma.user.findMany({
       include: { permissions: true },
-      orderBy: { discordUsername: 'asc' }
+      orderBy: [
+        { discordUsername: 'asc' },
+        { name: 'asc' }
+      ]
     })
     return NextResponse.json(users)
   } catch (error) {
@@ -29,8 +32,8 @@ export async function POST(req: NextRequest) {
   try {
     const session = await getServerSession(authOptions)
 
-    if (!session?.user?.isAdmin) {
-      return NextResponse.json({ error: 'Accès admin requis' }, { status: 403 })
+    if (!session?.user?.canEditArdoises && !session?.user?.isAdmin) {
+      return NextResponse.json({ error: 'Accès non autorisé' }, { status: 403 })
     }
 
     const { userId, canEditArdoises } = await req.json()

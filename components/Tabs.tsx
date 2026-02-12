@@ -3,13 +3,15 @@
 import React from 'react'
 import { useKiosk } from '@/contexts/KioskContext'
 
+export type TabName = 'carte' | 'ardoises' | 'membres'
+
 interface TabsProps {
-  activeTab: 'carte' | 'ardoises'
-  onTabChange: (tab: 'carte' | 'ardoises') => void
-  showProfileTab?: boolean
+  activeTab: TabName
+  onTabChange: (tab: TabName) => void
+  showMembresTab?: boolean
 }
 
-const Tabs: React.FC<TabsProps> = ({ activeTab, onTabChange }) => {
+const Tabs: React.FC<TabsProps> = ({ activeTab, onTabChange, showMembresTab = false }) => {
   const { isKioskMode } = useKiosk()
 
   const baseButton = `flex-1 flex items-center justify-center gap-2 px-6 py-4 rounded-lg font-semibold text-base md:text-lg ${
@@ -42,6 +44,15 @@ const Tabs: React.FC<TabsProps> = ({ activeTab, onTabChange }) => {
         <span className="text-2xl">📋</span>
         <span className="hidden sm:inline">Ardoises</span>
       </button>
+      {showMembresTab && !isKioskMode && (
+        <button
+          className={`${baseButton} ${activeTab === 'membres' ? activeClasses : inactiveClasses}`}
+          onClick={() => onTabChange('membres')}
+        >
+          <span className="text-2xl">👥</span>
+          <span className="hidden sm:inline">Membres</span>
+        </button>
+      )}
     </div>
   )
 }

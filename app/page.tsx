@@ -1,12 +1,13 @@
 'use client'
 
 import { useState, useEffect, useRef, lazy, Suspense, useMemo, useCallback } from 'react'
-import { useAuth } from '@/hooks/useAuth'
 import { useCarte } from '@/hooks/useCarte'
 import { useArdoises } from '@/hooks/useArdoises'
+import { usePermissions } from '@/hooks/usePermissions'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
 import Tabs from '@/components/Tabs'
+import type { TabName } from '@/components/Tabs'
 import LoadingSpinner from '@/components/LoadingSpinner'
 import ErrorMessage from '@/components/ErrorMessage'
 import RealtimeStatus from '@/components/RealtimeStatus'
@@ -14,8 +15,7 @@ import { useKiosk } from '@/contexts/KioskContext'
 
 const CarteByCategory = lazy(() => import('@/components/CarteByCategory'))
 const ArdoisesSection = lazy(() => import('@/components/ArdoisesSection'))
-
-type TabName = 'carte' | 'ardoises'
+const MembresSection = lazy(() => import('@/components/MembresSection'))
 
 interface SectionSkeletonProps {
   label: string
@@ -39,7 +39,7 @@ export default function Home() {
   const tabTransitionRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const scrollAnimationRef = useRef<number | null>(null)
 
-  const { user } = useAuth()
+  const { canEditArdoises } = usePermissions()
 
   const {
     carteItems,
@@ -168,11 +168,15 @@ export default function Home() {
         <Tabs
           activeTab={activeTab}
           onTabChange={setActiveTab}
-          showProfileTab={!!user}
+          showMembresTab={canEditArdoises}
         />
 
         <div className="mt-8">
-          {loading ? (
+          {activeTab === 'membres' ? (
+            <Suspense fallback={<SectionSkeleton label="Membres" />}>
+              <MembresSection />
+            </Suspense>
+          ) : loading ? (
             <LoadingSpinner message="Chargement du menu..." />
           ) : error ? (
             <ErrorMessage message={error} onRetry={refetch} />

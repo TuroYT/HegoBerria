@@ -184,7 +184,7 @@ export default function Home() {
             <>
               {activeTab === 'carte' && (
                 <Suspense fallback={<SectionSkeleton label="Carte" />}>
-                  <CarteByCategory carteItems={carteItems} />
+                  <CarteByCategory carteItems={carteItems} onDataChange={refetchCarte} />
                 </Suspense>
               )}
 

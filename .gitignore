@@ -25,3 +25,4 @@ prisma/migrations
 *.njsproj
 *.sln
 *.sw?
+.env
